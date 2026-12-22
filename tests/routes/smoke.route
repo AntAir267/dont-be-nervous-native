@@ -1,0 +1,22 @@
+# Smoke route: splash, title, PRESS START (a new profile saves for 120 frames), Play, map pointer to
+# the Library, report card, stage start, first answers. Frame = game update number (0-based);
+# buttons are held from that update on.
+400 Start
+405 -
+560 A
+565 -
+# Map (from ~600): pointer starts at (500,360); Library icon at (914,162); 10 px per update.
+620 LX=1 LY=1
+640 LX=1
+661 -
+680 A
+685 -
+700 A
+705 -
+# Stage: wait for the opening clip, then answer A, wait, answer B, wait, A.
+1300 A
+1305 -
+1900 B
+1905 -
+2500 A
+2505 -

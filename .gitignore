@@ -1,0 +1,12 @@
+work/
+game
+build/
+*.xnb
+*.xwb
+*.xsb
+*.xgs
+*.wmv
+third_party/
+ref/obj/
+ref/bin/
+build/

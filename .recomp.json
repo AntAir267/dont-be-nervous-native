@@ -1,0 +1,29 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Don't Be Nervous Talking To Girls",
+  "system": "Xbox 360",
+  "type": "port",
+  "original": {
+    "revision": "Xbox Live Indie Game, title ID 584E07D2, released 2009-12-08",
+    "sha256": "4544fa429e01add207c5787eaad3176e5073b0ec283e3db0179ba844a4fdb52f"
+  },
+  "project": "Don't Be Nervous Talking To Girls: Native",
+  "status": "playable",
+  "started": "2026-11-18",
+  "targets": [
+    "Linux"
+  ],
+  "toolchain": ["SDL3", "Vulkan"],
+  "approach": "The game's XNA 3.1 program (.NET bytecode) rewritten by hand in C, method for method, on SDL3 and a Vulkan sprite renderer; it reads the pictures, sound, video and dialogue from the player's own copy, and is checked frame by frame against the original code running on FNA",
+  "maintainers": [
+    {
+      "name": "AntAir267",
+      "link": "https://github.com/AntAir267"
+    }
+  ],
+  "help": [
+    "Playing it through on real controllers",
+    "Steam Deck"
+  ],
+  "notes": "Plays start to finish and matches the original frame for frame over a four-stage test route. Not yet built for the Steam Deck or packaged."
+}
