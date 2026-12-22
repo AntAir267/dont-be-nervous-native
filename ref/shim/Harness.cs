@@ -6,7 +6,8 @@
 //
 // DIR holds the game's Content folder (the unpacked 584E07D1 folder).
 // Route lines:  "<frame> <buttons>"  held from that game update on ("-" = nothing held);
-//               buttons: A B X Y Start Back LB RB Up Down Left Right LX=<f> LY=<f>
+//               buttons: A B X Y Start Back LB RB Up Down Left Right LX=<f> LY=<f>;
+//               "Off" = the controller is unplugged
 //               "msgbox <n>"  answer for the next message box (default 0)
 //               "kbd <text>"  answer for the next on-screen keyboard; "kbd @her" types her number
 using System;
@@ -217,6 +218,7 @@ namespace DBNTG.Ref
 				string[] w = line.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
 				if (w[0] == "msgbox") { msgAnswers.Enqueue(int.Parse(w[1])); continue; }
 				if (w[0] == "kbd") { kbdAnswers.Enqueue(line.Substring(4)); continue; }
+				if (w.Length > 1 && w[1] == "Off") { padSteps.Add((int.Parse(w[0]), default)); continue; }
 				Buttons held = 0; Vector2 ls = Vector2.Zero;
 				for (int i = 1; i < w.Length; i++)
 				{

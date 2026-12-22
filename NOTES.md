@@ -161,7 +161,11 @@ checked. The README has building and playing.
   route is not a lockstep route).
 
 ## Controls (port)
-- Any controller: as the original (A, B, X, Y, Start, Back, LB, D-pad, left stick).
+- Any controller: as the original (A, B, X, Y, Start, Back, LB, D-pad, left stick). The game asks for
+  XNA's default dead zone (GetState with no GamePadDeadZone), so input.c applies IndependentAxes.
+- Unplugging the controller in use (the one last pressed or pushed) brings up the original's CONTROLLER
+  DISCONNECTED message, also when others stay connected, as a handheld's own does; one plugged in,
+  another one used, or a key ends it. Unplugging one that is not in use does nothing.
 - Keyboard: Enter/Space = A, Backspace = B, X = X, Y = Y, P or Tab = Start, Escape = Back, Q = LB,
   arrows or WASD = left stick (arrows also the D-pad). F11 or Alt+Enter: fullscreen.
 - Title menu: B (Backspace) opens Options (port addition; see "Options screen").
@@ -176,6 +180,10 @@ checked. The README has building and playing.
     tests/audio.sh, tests/video.sh as relevant.
   - renderer/program (vk.c, main.c, out.c, input.c, guide.c): tests/gpu.sh on one real GPU (no
     validation), plus tests/pixels.sh when drawing changed.
+  - controllers (input.c): tests/pads.sh (SDL's virtual controllers: input.c by itself, then routes played
+    through it) and lockstep on unplug.route; tests/pads-live.sh (an Xbox 360 pad, a DualSense and a
+    Switch Pro Controller through /dev/uinput) only on a PC nobody is using.
+  - Several lockstep routes at once: ref/make-ref.sh and make first, then BUILT=1 tests/lockstep.sh each.
 - Before a release:
   lockstep on smoke + stages4, texcompare, pixels (lavapipe), gpu.sh on an AMD and an NVIDIA card,
   with Vulkan validation on.

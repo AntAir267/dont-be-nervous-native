@@ -1,0 +1,25 @@
+# The controller unplugged while a stage plays: the original's CONTROLLER DISCONNECTED message, then on again.
+# As the smoke route up to the stage.
+400 Start
+405 -
+560 A
+565 -
+620 LX=1 LY=1
+640 LX=1
+661 -
+680 A
+685 -
+700 A
+705 -
+1000 Off
+1012 -
+1300 A
+1305 -
+1500 Off
+1501 -
+1600 Start
+1605 -
+1650 Off
+1700 -
+1720 Start
+1725 -

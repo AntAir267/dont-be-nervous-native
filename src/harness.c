@@ -75,6 +75,7 @@ static void load_route(const char *path)
 		for (int i = 1; i < n; i++) {
 			const char *t = w[i];
 			if (!strcmp(t, "-")) continue;
+			if (!strcmp(t, "Off")) { p = (PadState){ 0 }; break; }   // unplugged
 			if (!strncmp(t, "LX=", 3)) { p.left.x = strtof(t + 3, NULL); continue; }
 			if (!strncmp(t, "LY=", 3)) { p.left.y = strtof(t + 3, NULL); continue; }
 			static const struct { const char *n; uint32_t b; } map[] = {

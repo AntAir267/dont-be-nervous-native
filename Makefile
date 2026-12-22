@@ -47,7 +47,7 @@ SDL_CFLAGS := -I$(NATIVE)/include
 SDL_LIBS := -L$(NATIVE)/lib -lSDL3 -Wl,-rpath,'$$ORIGIN/lib'
 SDL_COPY := mkdir -p $(BUILD)/lib && cp -a $(NATIVE)/lib/libSDL3.so* $(BUILD)/lib/
 endif
-PROG_SRC := src/main.c src/harness.c src/vk.c src/input.c src/guide.c src/options.c src/out.c src/video.c $(GAME_SRC)
+PROG_SRC := src/main.c src/harness.c src/vk.c src/input.c src/padtest.c src/guide.c src/options.c src/out.c src/video.c $(GAME_SRC)
 SHADERS := $(BUILD)/shaders/sprite_vert.h $(BUILD)/shaders/sprite_frag.h
 
 ifneq ($(SDL_LIB),)
@@ -67,6 +67,14 @@ $(BUILD)/dbntg: $(PROG_SRC) src/*.h $(SHADERS) $(SDL_LIB) | $(BUILD)
 	$(SDL_COPY)
 	$(CC) $(CFLAGS) $(SDL_CFLAGS) -I$(BUILD)/shaders $(FFMPEG_CFLAGS) -o $@ $(PROG_SRC) \
 		$(SDL_LIBS) -lvulkan $(FFMPEG_LIBS) -lm
+
+$(BUILD)/padcheck: tools/padcheck.c src/padtest.c src/input.c src/*.h $(SDL_LIB) | $(BUILD)
+	$(SDL_COPY)
+	$(CC) $(CFLAGS) $(SDL_CFLAGS) -Isrc -o $@ tools/padcheck.c src/padtest.c src/input.c $(SDL_LIBS) -lm
+
+$(BUILD)/padlive: tools/padlive.c src/input.c src/*.h $(SDL_LIB) | $(BUILD)
+	$(SDL_COPY)
+	$(CC) $(CFLAGS) $(SDL_CFLAGS) -Isrc -o $@ tools/padlive.c src/input.c $(SDL_LIBS) -lm
 
 $(BUILD):
 	mkdir -p $@

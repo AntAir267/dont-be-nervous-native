@@ -1,7 +1,7 @@
 // dbntg: Don't Be Nervous Talking To Girls, native.
 //   dbntg [--game PATH] [--windowed|--fullscreen] [--novsync] [--mute]
 //   dbntg --test [--game PATH] [--route FILE] [--frames N] [--seed N] [--shot FRAME FILE]...
-//         [--dump FILE] [--drawlog FILE] [--save DIR] [--name PROFILE]
+//         [--dump FILE] [--drawlog FILE] [--save DIR] [--name PROFILE] [--pads]
 // PATH is the player's copy: the Xbox package file (LIVE) or a folder with its unpacked files.
 // Without --game it looks in $DBNTG_GAME, then ~/.local/share/dontbenervous-native/game, then
 // .../package/<the package file>.
@@ -25,6 +25,7 @@
 #include "media.h"
 #include "options.h"
 #include "out.h"
+#include "padtest.h"
 #include "pkg.h"
 #include "script.h"
 #include "sprite.h"
@@ -35,6 +36,7 @@
 static bool test;
 static bool window_test;   // --window: a test run in a real window, with sound and the real clips
 static bool live_input;    // --input-test: input from SDL (scripted virtual controllers), not the route
+static bool pads_test;     // --pads: the route goes through input.c, on a made-up controller beside a silent one
 static bool quit;
 static char profile[64] = "Player";
 static char save_dir[1024];
@@ -44,12 +46,13 @@ static SDL_Window *win;
 static bool port_ui;       // --port-ui: test runs show the options screen too, driven by the route
 static bool pad_hold_off;  // after the options screen shuts: the game sees no buttons until all are let go
 
-static PadState raw_pad(void) { return test && !live_input ? harness_pad(0) : input_pad(); }
+static bool scripted(void) { return test && !live_input && !pads_test; }
+static PadState raw_pad(void) { return scripted() ? harness_pad(0) : input_pad(); }
 
 // --- plat.h: the harness in test runs, the real thing otherwise ---
 PadState plat_pad(int player)
 {
-	PadState p = test && !live_input ? harness_pad(player) : player == 0 ? input_pad() : (PadState){ 0 };
+	PadState p = scripted() ? harness_pad(player) : player == 0 ? input_pad() : (PadState){ 0 };
 	if (player == 0 && pad_hold_off) {
 		if (p.buttons) p.buttons = 0;
 		else pad_hold_off = false;
@@ -246,48 +249,23 @@ static void write_png(const char *path, const uint8_t *rgba, int w, int h)
 
 // --input-test: SDL virtual gamepads, the GAME-GOALS controller check. Pad 1 plugs in after start
 // and presses Start; pad 2 plugs in late and alone presses A (Play); pad 1 is unplugged; pad 2's
-// stick moves the map pointer; pad 1 plugs back in and presses B. The dump shows each landing.
-static SDL_Joystick *vpad[2];
-static SDL_JoystickID vpad_id[2];
-
-static void vpad_plug(int i, bool on)
-{
-	if (on && !vpad[i]) {
-		SDL_VirtualJoystickDesc d;
-		SDL_INIT_INTERFACE(&d);
-		d.type = SDL_JOYSTICK_TYPE_GAMEPAD;
-		d.naxes = SDL_GAMEPAD_AXIS_COUNT;
-		d.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
-		d.name = i ? "Test pad 2" : "Test pad 1";
-		vpad_id[i] = SDL_AttachVirtualJoystick(&d);
-		vpad[i] = vpad_id[i] ? SDL_OpenJoystick(vpad_id[i]) : NULL;
-		SDL_Log("input test: pad %d %s", i + 1, vpad[i] ? "plugged in" : SDL_GetError());
-	} else if (!on && vpad[i]) {
-		SDL_CloseJoystick(vpad[i]);
-		SDL_DetachVirtualJoystick(vpad_id[i]);
-		vpad[i] = NULL;
-		SDL_Log("input test: pad %d unplugged", i + 1);
-	}
-}
-
-static void vpad_button(int i, SDL_GamepadButton b, bool down) { if (vpad[i]) SDL_SetJoystickVirtualButton(vpad[i], b, down); }
-static void vpad_axis(int i, SDL_GamepadAxis a, Sint16 v) { if (vpad[i]) SDL_SetJoystickVirtualAxis(vpad[i], a, v); }
-
+// stick moves the map pointer; pad 1 plugs back in and presses Back. The dump shows each landing.
 static void input_script(int f)
 {
+	static const PadState none = { 0 };
 	switch (f) {
-	case 60: vpad_plug(0, true); break;
-	case 230: vpad_button(0, SDL_GAMEPAD_BUTTON_START, true); break;
-	case 236: vpad_button(0, SDL_GAMEPAD_BUTTON_START, false); break;
-	case 330: vpad_plug(1, true); break;                                  // plugged in late
-	case 400: vpad_button(1, SDL_GAMEPAD_BUTTON_SOUTH, true); break;      // A on pad 2 only: Play
-	case 406: vpad_button(1, SDL_GAMEPAD_BUTTON_SOUTH, false); break;
-	case 440: vpad_plug(0, false); break;                                 // pad 1 out mid-game
-	case 480: vpad_axis(1, SDL_GAMEPAD_AXIS_LEFTX, 32767); vpad_axis(1, SDL_GAMEPAD_AXIS_LEFTY, -32768); break;
-	case 500: vpad_axis(1, SDL_GAMEPAD_AXIS_LEFTX, 0); vpad_axis(1, SDL_GAMEPAD_AXIS_LEFTY, 0); break;
-	case 540: vpad_plug(0, true); break;                                  // pad 1 back
-	case 600: vpad_button(0, SDL_GAMEPAD_BUTTON_BACK, true); break;       // Back on pad 1: to the title
-	case 606: vpad_button(0, SDL_GAMEPAD_BUTTON_BACK, false); break;
+	case 60: padtest_plug(0); break;
+	case 230: padtest_set(0, &(PadState){ .buttons = PAD_START }); break;
+	case 236: padtest_set(0, &none); break;
+	case 330: padtest_plug(1); break;                                     // plugged in late
+	case 400: padtest_set(1, &(PadState){ .buttons = PAD_A }); break;     // A on pad 2 only: Play
+	case 406: padtest_set(1, &none); break;
+	case 440: padtest_unplug(0); break;                                   // pad 1 out mid-game
+	case 480: padtest_set(1, &(PadState){ .left = { 1.0f, 1.0f } }); break;
+	case 500: padtest_set(1, &none); break;
+	case 540: padtest_plug(0); break;                                     // pad 1 back
+	case 600: padtest_set(0, &(PadState){ .buttons = PAD_BACK }); break;  // Back on pad 1: to the title
+	case 606: padtest_set(0, &none); break;
 	}
 }
 
@@ -311,6 +289,7 @@ int main(int argc, char **argv)
 		else if (!strcmp(a, "--real-video")) real_video = true;   // test runs: decode the clips, not the test colour
 		else if (!strcmp(a, "--window")) { window_test = true; test = true; }
 		else if (!strcmp(a, "--input-test")) { live_input = true; test = true; }
+		else if (!strcmp(a, "--pads")) { pads_test = true; test = true; }
 		else if (!strcmp(a, "--port-ui")) { port_ui = true; test = true; }   // test runs: the options screen too
 		else if (!strcmp(a, "--shot") && i + 2 < argc && nshots < 64) { shots[nshots].frame = atoi(argv[i + 1]); shots[nshots].file = argv[i + 2]; nshots++; i += 2; }
 		else if (harness_arg(argc, argv, &i)) test = true;
@@ -322,7 +301,11 @@ int main(int argc, char **argv)
 		"~/.local/share/dontbenervous-native, or start with --game PATH.");
 	bool live = !test || window_test;   // a real window, sound and clips
 	SDL_InitFlags init = live ? SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD : SDL_INIT_EVENTS;
-	if (live_input) init |= SDL_INIT_GAMEPAD;
+	if (live_input || pads_test) {   // only our made-up ones, not the PC's own
+		init |= SDL_INIT_GAMEPAD;
+		SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+		SDL_SetHint(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT, "0x0000/0x0000");
+	}
 	SDL_SetHint(SDL_HINT_APP_ID, "dontbenervous-native");   // window class = the apps menu entry
 	SDL_SetHint(SDL_HINT_APP_NAME, "Don't Be Nervous Talking To Girls");
 	if (!SDL_Init(init)) die("SDL: %s", SDL_GetError());
@@ -372,6 +355,7 @@ int main(int argc, char **argv)
 	for (int f = 0; !quit; f++) {
 		Uint64 t0 = SDL_GetTicksNS();
 		if (live_input) input_script(f);
+		if (pads_test) padtest_route(f, harness_pad(0));
 		SDL_Event e;
 		while (SDL_PollEvent(&e)) {
 			if (e.type == SDL_EVENT_QUIT) quit = true;
