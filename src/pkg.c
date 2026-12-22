@@ -152,7 +152,10 @@ static Pkg *open_stfs(Pkg *p, char *err, size_t errlen)
 		snprintf(full, sizeof full, "%s", raw[i].path);
 		for (int q = parent[i], guard = 0; q >= 0 && q < n && guard < 32; q = parent[q], guard++) {
 			char tmp[256];
-			snprintf(tmp, sizeof tmp, "%s/%s", raw[q].path, full);
+			if (snprintf(tmp, sizeof tmp, "%s/%s", raw[q].path, full) >= (int)sizeof tmp) {
+				full[0] = 0;   // too long to be a real XBLIG path: leave the entry unfindable, not wrong
+				break;
+			}
 			memcpy(full, tmp, sizeof full);
 		}
 		snprintf(o->path, sizeof o->path, "%s", full);
