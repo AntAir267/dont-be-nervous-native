@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 stages=${1:-4}
 O=work/runs/autoplay
 mkdir -p "$O"
-make -j"${T7_JOBS:-4}" build/dbntg-test > "$O/build.log" 2>&1 || { grep -E "error|warning" "$O/build.log" | head -30; exit 1; }
+make -j"${JOBS:-4}" build/dbntg-test > "$O/build.log" 2>&1 || { grep -E "error|warning" "$O/build.log" | head -30; exit 1; }
 rm -rf "$O/save"
 build/dbntg-test --game game --autoplay "$O/stages.route" --stages "$stages" --frames 60000 --save "$O/save" > "$O/auto.log" 2>&1 || { tail "$O/auto.log"; exit 1; }
 frames=$(sed -n 's/^# done at //p' "$O/stages.route")

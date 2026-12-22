@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 P=$PWD
-JOBS=${T7_JOBS:-$(nproc)}
+JOBS=${JOBS:-$(nproc)}
 GAME=$P/game/584E07D1
 DOTNET_DIR=$P/work/dotnet
 export DOTNET_ROOT=$DOTNET_DIR PATH=$DOTNET_DIR:$PATH DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1

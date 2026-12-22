@@ -5,7 +5,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 O=work/runs/assets
 mkdir -p "$O"
-make -j"${T7_JOBS:-4}" build/assetcheck > "$O/build.log" 2>&1 || { tail -30 "$O/build.log"; exit 1; }
+make -j"${JOBS:-4}" build/assetcheck > "$O/build.log" 2>&1 || { tail -30 "$O/build.log"; exit 1; }
 build/assetcheck "$HOME/.local/share/dontbenervous-native/game" --png "$O/png" > "$O/folder.txt"; a=$?
 build/assetcheck "$HOME/.local/share/dontbenervous-native/package/"* > "$O/package.txt"; b=$?
 tail -1 "$O/folder.txt"; tail -1 "$O/package.txt"

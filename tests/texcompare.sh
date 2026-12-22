@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 [ -e game ] || ln -sfn "$HOME/.local/share/dontbenervous-native/game" game   # the player's copy
 O=work/runs/texcompare
 mkdir -p "$O"
-make -j"${T7_JOBS:-4}" build/assetcheck > "$O/build.log" 2>&1 || { tail -30 "$O/build.log"; exit 1; }
+make -j"${JOBS:-4}" build/assetcheck > "$O/build.log" 2>&1 || { tail -30 "$O/build.log"; exit 1; }
 ref/make-ref.sh > work/make-ref.log 2>&1 || { tail -n 30 work/make-ref.log; exit 1; }
 build/assetcheck "$HOME/.local/share/dontbenervous-native/game" > "$O/c.txt"
 tests/run-ref.sh tests/routes/smoke.route 2 "$O/ref" --texhash > "$O/ref.log" 2>&1
