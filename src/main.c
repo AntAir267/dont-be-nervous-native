@@ -42,6 +42,7 @@ static char profile[64] = "Player";
 static char save_dir[1024];
 static char config_path[1024];
 static struct { bool fullscreen, vsync; float master, music, sfx; } cfg = { false, true, 1.0f, 1.0f, 1.0f };
+static bool screen_chosen;    // full screen or window: from the settings file or the command line
 static SDL_Window *win;
 static bool port_ui;       // --port-ui: test runs show the options screen too, driven by the route
 static bool pad_hold_off;  // after the options screen shuts: the game sees no buttons until all are let go
@@ -123,13 +124,23 @@ static void load_config(void)
 		char key[64], val[128];
 		if (sscanf(line, " %63[^= ] = %127[^\n]", key, val) != 2) continue;
 		if (!strcmp(key, "name")) snprintf(profile, sizeof profile, "%s", val);
-		else if (!strcmp(key, "fullscreen")) cfg.fullscreen = atoi(val) != 0;
+		else if (!strcmp(key, "fullscreen")) { cfg.fullscreen = atoi(val) != 0; screen_chosen = true; }
 		else if (!strcmp(key, "vsync")) cfg.vsync = atoi(val) != 0;
 		else if (!strcmp(key, "volume")) cfg.master = strtof(val, NULL);
 		else if (!strcmp(key, "music_volume")) cfg.music = strtof(val, NULL);
 		else if (!strcmp(key, "effects_volume")) cfg.sfx = strtof(val, NULL);
 	}
 	fclose(f);
+}
+
+// With nothing chosen yet, a screen no bigger than the Steam Deck's (1280x800 real pixels, so a scaled
+// desktop on a sharper screen doesn't count) starts in full screen: a 1280x720 window has no room there.
+static bool small_screen(void)
+{
+	const SDL_DisplayMode *m = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
+	if (!m) return false;
+	float d = m->pixel_density > 0 ? m->pixel_density : 1.0f;
+	return (float)m->w * d <= 1280.5f && (float)m->h * d <= 800.5f;
 }
 
 static void save_config(void)
@@ -282,8 +293,8 @@ int main(int argc, char **argv)
 		const char *a = argv[i], *v = i + 1 < argc ? argv[i + 1] : NULL;
 		if (!strcmp(a, "--test")) test = true;
 		else if (!strcmp(a, "--game") && v) { game_arg = v; i++; }
-		else if (!strcmp(a, "--windowed")) cfg.fullscreen = false;
-		else if (!strcmp(a, "--fullscreen")) cfg.fullscreen = true;
+		else if (!strcmp(a, "--windowed")) { cfg.fullscreen = false; screen_chosen = true; }
+		else if (!strcmp(a, "--fullscreen")) { cfg.fullscreen = true; screen_chosen = true; }
 		else if (!strcmp(a, "--novsync")) cfg.vsync = false;
 		else if (!strcmp(a, "--mute")) mute = true;
 		else if (!strcmp(a, "--real-video")) real_video = true;   // test runs: decode the clips, not the test colour
@@ -311,6 +322,7 @@ int main(int argc, char **argv)
 	if (!SDL_Init(init)) die("SDL: %s", SDL_GetError());
 	if (live) {
 		SDL_WindowFlags flags = SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+		if (!test && !screen_chosen && small_screen()) cfg.fullscreen = true;
 		if (cfg.fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
 		win = SDL_CreateWindow("Don't Be Nervous Talking To Girls", VK_GAME_W, VK_GAME_H, flags);
 		if (!win) die("can't open a window: %s", SDL_GetError());

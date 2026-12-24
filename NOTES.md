@@ -168,6 +168,8 @@ checked. The README has building and playing.
   another one used, or a key ends it. Unplugging one that is not in use does nothing.
 - Keyboard: Enter/Space = A, Backspace = B, X = X, Y = Y, P or Tab = Start, Escape = Back, Q = LB,
   arrows or WASD = left stick (arrows also the D-pad). F11 or Alt+Enter: fullscreen.
+  With nothing chosen yet (no settings file, no --windowed/--fullscreen), a screen of 1280x800 real
+  pixels or smaller, such as the Steam Deck's, starts in full screen; the game is fitted with bars.
 - Title menu: B (Backspace) opens Options (port addition; see "Options screen").
 - The phone-number keypad (the Xbox keyboard's stand-in): D-pad/arrows + A, or type digits; B or
   Backspace deletes; Start or Enter finishes.
@@ -180,6 +182,8 @@ checked. The README has building and playing.
     tests/audio.sh, tests/video.sh as relevant.
   - renderer/program (vk.c, main.c, out.c, input.c, guide.c): tests/gpu.sh on one real GPU (no
     validation), plus tests/pixels.sh when drawing changed.
+  - Steam Deck: tests/deck.sh routes (in its container), tests/deck.sh screen (on SteamOS: a player's
+    first start on a hidden 1280x800 gamescope screen).
   - controllers (input.c): tests/pads.sh (SDL's virtual controllers: input.c by itself, then routes played
     through it) and lockstep on unplug.route; tests/pads-live.sh (an Xbox 360 pad, a DualSense and a
     Switch Pro Controller through /dev/uinput) only on a PC nobody is using.

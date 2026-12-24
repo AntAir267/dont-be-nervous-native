@@ -11,7 +11,7 @@ of the game's here is its short on-screen messages (menu rows, grades, the phone
 which the rewritten code prints itself.
 
 Status: the whole game plays start to finish. It matches the original frame for frame over a
-13,500-frame four-stage test route (see "How it's checked"). Not yet done: a Steam Deck build and
+13,500-frame four-stage test route (see "How it's checked"). It also runs on the Steam Deck. Not yet done:
 an AppImage.
 
 ## What the port adds
